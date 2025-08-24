@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Coin App</title>
+    <meta charset="utf-8">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+            background-color: #202020;
+            color: white;
+        }
+        .button {
+            background-color: #8774e1; /* Фиолетовый, как в Telegram */
+            border: none;
+            padding: 15px 30px;
+            font-size: 20px;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            margin: 20px;
+        }
+        .stats {
+            font-size: 18px;
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>My Coin App</h1>
+    <div class="stats">Баланс: <span id="balance">0</span> coins</div>
+    <div class="stats">Энергия: <span id="energy">0</span>/100</div>
+
+    <button class="button" onclick="handleTap()">МАЙНИТЬ ⛏️</button>
+
+    <script>
+        // Инициализация WebApp Telegram
+        let tg = window.Telegram.WebApp;
+        tg.expand(); // Раскрываем приложение на весь экран
+        tg.enableClosingConfirmation(); // Спрашиваем при закрытии
+        let user = tg.initDataUnsafe.user; // Получаем данные пользователя
+        let user_id = user.id;
+
+        // Функция для загрузки данных пользователя с сервера
+        function loadUserData() {
+            fetch(`https://your-backend.com/api/user/${user_id}`) // ЗАМЕНИТЕ НА ВАШ URL
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('balance').textContent = data.balance;
+                    document.getElementById('energy').textContent = data.energy;
+                });
+        }
+
+        // Функция, которая вызывается при нажатии на кнопку
+        function handleTap() {
+            fetch('https://your-backend.com/api/tap', { // ЗАМЕНИТЕ НА ВАШ URL
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({user_id: user_id})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                } else {
+                    document.getElementById('balance').textContent = data.balance;
+                    document.getElementById('energy').textContent = data.energy;
+                }
+            });
+        }
+
+        // Загружаем данные при запуске приложения
+        loadUserData();
+    </script>
+</body>
+</html>
